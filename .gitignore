@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.DS_Store
+__pycache__/
+*.sqlite
+*.sqlite3
+server/uploads/
+client/dist/
