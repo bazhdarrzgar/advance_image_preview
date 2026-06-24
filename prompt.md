@@ -16,3 +16,5 @@ git push -u origin main
 
 also create readme file and create sh file for 
 ./upload_github.sh and .gitignore automatically just ask me the commit message.
+
+when i upload alot of image i get this error please fix it

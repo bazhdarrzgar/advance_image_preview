@@ -1,5 +1,6 @@
 #!/bin/bash
 PID_FILE=".dev_pids"
+PORT_FILE=".dev_ports"
 
 echo "=========================================="
 echo " Stopping AetherView Servers"
@@ -17,19 +18,24 @@ if [ -f "$PID_FILE" ]; then
   rm "$PID_FILE"
 fi
 
-# Fallback / Double check ports 5000 and 5173
-echo "Checking ports 5000 and 5173 for remaining processes..."
-
-PORT_5000_PID=$(lsof -t -i:5000 2>/dev/null)
-if [ -n "$PORT_5000_PID" ]; then
-  echo "Found process $PORT_5000_PID on port 5000. Terminating..."
-  kill -9 $PORT_5000_PID 2>/dev/null
+# Fallback / Double check ports using .dev_ports or defaults
+PORTS_TO_CHECK="3000 5000 5173"
+if [ -f "$PORT_FILE" ]; then
+  PORTS_TO_CHECK=$(cat "$PORT_FILE")
 fi
 
-PORT_5173_PID=$(lsof -t -i:5173 2>/dev/null)
-if [ -n "$PORT_5173_PID" ]; then
-  echo "Found process $PORT_5173_PID on port 5173. Terminating..."
-  kill -9 $PORT_5173_PID 2>/dev/null
+echo "Checking ports $PORTS_TO_CHECK for remaining processes..."
+for port in $PORTS_TO_CHECK; do
+  PORT_PID=$(lsof -t -i:$port 2>/dev/null)
+  if [ -n "$PORT_PID" ]; then
+    echo "Found process $PORT_PID on port $port. Terminating..."
+    kill -9 $PORT_PID 2>/dev/null
+  fi
+done
+
+# Clean up PORT_FILE if it exists
+if [ -f "$PORT_FILE" ]; then
+  rm "$PORT_FILE"
 fi
 
 echo "=========================================="

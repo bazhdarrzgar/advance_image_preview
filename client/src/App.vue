@@ -6,7 +6,7 @@ import Fuse from 'fuse.js';
 import ImageEditorModal from './components/ImageEditorModal.vue';
 
 // Configuration
-const API_URL = import.meta.env.DEV ? 'http://localhost:5000' : '';
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3000' : '');
 
 // State
 const images = ref([]);
@@ -351,40 +351,56 @@ const handleDrop = async (event) => {
   }
 };
 
-// Upload file list to backend
+// Upload file list to backend in chunks to prevent server crashes/memory issues
 const uploadFiles = async (files) => {
   isUploading.value = true;
-  const formData = new FormData();
   
-  files.forEach((file) => {
-    formData.append('images', file);
-  });
+  const chunkSize = 10;
+  let uploadedCount = 0;
+  let firstUploadedImage = null;
   
   try {
-    const res = await fetch(`${API_URL}/api/images/upload`, {
-      method: 'POST',
-      body: formData
-    });
-    
-    if (!res.ok) {
-      const errorData = await res.json();
-      throw new Error(errorData.error || 'Upload failed');
+    for (let i = 0; i < files.length; i += chunkSize) {
+      const chunk = files.slice(i, i + chunkSize);
+      const formData = new FormData();
+      chunk.forEach((file) => {
+        formData.append('images', file);
+      });
+      
+      showNotification(`Uploading images ${i + 1} to ${Math.min(i + chunkSize, files.length)} of ${files.length}...`);
+      
+      const res = await fetch(`${API_URL}/api/images/upload`, {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Upload failed');
+      }
+      
+      const data = await res.json();
+      uploadedCount += data.images.length;
+      if (!firstUploadedImage && data.images.length > 0) {
+        firstUploadedImage = data.images[0];
+      }
     }
     
-    const data = await res.json();
-    showNotification(`Successfully uploaded ${data.images.length} images!`);
+    showNotification(`Successfully uploaded ${uploadedCount} images!`);
     
     // Refresh images list
     await fetchImages();
     
     // Select the first uploaded image
-    if (data.images.length > 0) {
-      const match = images.value.find(img => img.id === data.images[0].id);
+    if (firstUploadedImage) {
+      const match = images.value.find(img => img.id === firstUploadedImage.id);
       if (match) selectImage(match);
     }
   } catch (error) {
     console.error('Upload error:', error);
     showNotification(error.message || 'Error uploading files', 'error');
+    // Refresh whatever was successfully uploaded before the error
+    await fetchImages();
   } finally {
     isUploading.value = false;
     // Reset file input values
