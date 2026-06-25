@@ -5,7 +5,7 @@ echo ==========================================
 
 echo 1. Installing server dependencies...
 cd server
-call npm install
+call nub install
 if %ERRORLEVEL% neq 0 (
     echo Error installing server dependencies.
     exit /b %ERRORLEVEL%
@@ -14,7 +14,7 @@ cd ..
 
 echo 2. Installing client dependencies...
 cd client
-call npm install
+call nub install
 if %ERRORLEVEL% neq 0 (
     echo Error installing client dependencies.
     exit /b %ERRORLEVEL%

@@ -8,14 +8,24 @@ A sophisticated image viewing and editing application.
 - Auto-save and data management functionality.
 - Global keyboard shortcuts.
 
-## Setup Instructions
+## Setup & Run Instructions
 
-### Client Setup
-1. Navigate to the `client` directory.
-2. Install dependencies: `npm install`
-3. Run the development server: `npm run dev`
+### 1. Install Dependencies
+Install all required dependencies using `nub install` via the helper script:
+- **Linux/macOS**: `./install_deps.sh`
+- **Windows**: `install_deps.bat`
 
-### Server Setup
-1. Navigate to the `server` directory.
-2. Install dependencies: `npm install`
-3. Start the server: `npm start`
+### 2. Run in Development Mode
+To run the server and client with live-reload:
+- **Linux/macOS**: `./run_dev.sh`
+- **Windows**: `run_dev.bat`
+
+### 3. Run in Build/Production Mode
+To build the client assets and start the backend and client preview server:
+- **Linux/macOS**: `./run_build.sh`
+- **Windows**: `run_build.bat`
+
+### 4. Stop the Application
+To stop all backend and frontend services:
+- **Linux/macOS**: `./stop_dev.sh`
+- **Windows**: `stop_dev.bat` or close command prompt windows.

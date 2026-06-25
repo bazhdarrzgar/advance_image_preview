@@ -1,7 +1,4 @@
-
-> image-manager-server@1.0.0 start
-> node index.js
-
+$ node index.js
 Server is running on port 3000
 Connected to SQLite database.
 Database tables initialized.

@@ -4,11 +4,11 @@ echo " Installing AetherView Dependencies"
 echo "=========================================="
 
 echo "1. Installing server dependencies..."
-cd server && npm install
+cd server && nub install
 cd ..
 
 echo "2. Installing client dependencies..."
-cd client && npm install
+cd client && nub install
 cd ..
 
 echo "=========================================="

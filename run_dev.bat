@@ -21,10 +21,10 @@ echo  Starting AetherView Development Servers
 echo ==========================================
 
 echo 1. Starting Backend Server in new window...
-start "AetherView Backend (Port 3000)" cmd /k "cd server && npm start"
+start "AetherView Backend (Port 3000)" cmd /k "cd server && nub run start"
 
 echo 2. Starting Frontend Client in new window...
-start "AetherView Frontend (Port 5173)" cmd /k "cd client && npm run dev"
+start "AetherView Frontend (Port 5173)" cmd /k "cd client && nub run dev"
 
 echo ==========================================
 echo  Dev servers launched!
