@@ -59,6 +59,13 @@ find_free_port() {
 BACKEND_PORT=$(find_free_port 3000)
 FRONTEND_PORT=$(find_free_port 5173)
 
+# Determine package manager (nub or npm)
+PM_CMD="nub"
+if ! command -v nub &>/dev/null || ! nub --version &>/dev/null; then
+  PM_CMD="npm"
+fi
+echo "[INFO] Using package manager: $PM_CMD"
+
 echo "=========================================="
 echo " Starting AetherView Development Servers"
 echo "=========================================="
@@ -66,7 +73,7 @@ echo "=========================================="
 # Start backend
 echo "1. Launching Backend (Port $BACKEND_PORT)..."
 cd server
-PORT=$BACKEND_PORT nub run start > backend.log 2>&1 &
+PORT=$BACKEND_PORT $PM_CMD run start > backend.log 2>&1 &
 BACKEND_PID=$!
 echo "   Backend started with PID $BACKEND_PID (Logs: server/backend.log)"
 cd ..
@@ -74,7 +81,7 @@ cd ..
 # Start frontend
 echo "2. Launching Frontend (Port $FRONTEND_PORT)..."
 cd client
-VITE_API_URL="http://localhost:$BACKEND_PORT" nub run dev -- --port $FRONTEND_PORT > frontend.log 2>&1 &
+VITE_API_URL="http://localhost:$BACKEND_PORT" $PM_CMD run dev -- --port $FRONTEND_PORT > frontend.log 2>&1 &
 FRONTEND_PID=$!
 echo "   Frontend started with PID $FRONTEND_PID (Logs: client/frontend.log)"
 cd ..

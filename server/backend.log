@@ -1,4 +1,7 @@
 $ node index.js
+Debugger listening on ws://127.0.0.1:43609/f315898a-b743-411c-ac8b-fd2ae1aec727
+For help, see: https://nodejs.org/en/docs/inspector
+Debugger attached.
 Server is running on port 3000
 Connected to SQLite database.
 Database tables initialized.
