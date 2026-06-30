@@ -12,6 +12,7 @@ const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://l
 const images = ref([]);
 const selectedImage = ref(null);
 const searchQuery = ref('');
+const sortBy = ref('date_desc');
 const editFilename = ref('');
 const isUploading = ref(false);
 const isDragOver = ref(false);
@@ -169,10 +170,26 @@ const fuseImages = computed(() => {
 
 // Computed list of filtered images
 const filteredImages = computed(() => {
+  let result = [];
   const query = searchQuery.value.trim();
-  if (!query) return images.value;
-  if (!fuseImages.value) return [];
-  return fuseImages.value.search(query).map(r => r.item);
+  
+  if (!query) {
+    result = [...images.value];
+  } else if (fuseImages.value) {
+    result = fuseImages.value.search(query).map(r => r.item);
+  }
+
+  if (sortBy.value === 'name_asc') {
+    result.sort((a, b) => (a.current_filename || '').localeCompare(b.current_filename || ''));
+  } else if (sortBy.value === 'name_desc') {
+    result.sort((a, b) => (b.current_filename || '').localeCompare(a.current_filename || ''));
+  } else if (sortBy.value === 'date_asc') {
+    result.sort((a, b) => new Date(a.uploaded_at).getTime() - new Date(b.uploaded_at).getTime());
+  } else if (sortBy.value === 'date_desc') {
+    result.sort((a, b) => new Date(b.uploaded_at).getTime() - new Date(a.uploaded_at).getTime());
+  }
+  
+  return result;
 });
 
 // Check if current edit filename is different from DB filename
@@ -1018,15 +1035,26 @@ onUnmounted(() => {
           </div>
           
           <div class="search-meta">
-            <span>Showing {{ filteredImages.length }} of {{ images.length }} items</span>
-            <button 
-              v-if="images.length > 0" 
-              class="clear-all-btn" 
-              @click="deleteAllImages"
-              title="Delete all uploaded images"
-            >
-              Delete All
-            </button>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; width: 100%; justify-content: space-between;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Sort:</span>
+                <select v-model="sortBy" class="excel-select" style="padding: 0.25rem; font-size: 0.75rem; height: auto;">
+                  <option value="date_desc">Newest First</option>
+                  <option value="date_asc">Oldest First</option>
+                  <option value="name_asc">Name (A-Z)</option>
+                  <option value="name_desc">Name (Z-A)</option>
+                </select>
+              </div>
+              <button 
+                v-if="images.length > 0" 
+                class="clear-all-btn" 
+                @click="deleteAllImages"
+                title="Delete all uploaded images"
+              >
+                Delete All
+              </button>
+            </div>
+            <span style="display: block; width: 100%; text-align: left;">Showing {{ filteredImages.length }} of {{ images.length }} items</span>
           </div>
         </div>
 
